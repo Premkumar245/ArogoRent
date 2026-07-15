@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings – AgroRent</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+<body class="booking-page">
+
+<div id="navbar-placeholder"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE HEADER
+══════════════════════════════════════════════════════════ -->
+<div style="background:var(--gradient-primary);padding:2rem 0;">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb breadcrumb-custom">
+        <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+        <li class="breadcrumb-item"><a href="dashboard.html">Dashboard</a></li>
+        <li class="breadcrumb-item active" id="bookingPageTitle">My Bookings</li>
+      </ol>
+    </nav>
+    <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+      <div>
+        <h1 style="color:#fff;font-size:1.75rem;font-weight:800;margin:0;" id="bookingMainTitle">My Bookings</h1>
+        <p style="color:rgba(255,255,255,0.7);margin:0;font-size:0.9rem;" id="bookingSubtitle">Track all your equipment bookings</p>
+      </div>
+      <a href="equipment.html" class="btn btn-gold btn-sm">
+        <i class="bi bi-search me-1"></i> Find Equipment
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════════════════ -->
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- Stats Summary -->
+    <div class="col-12">
+      <div class="row g-3" id="bookingStats">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="col-12">
+      <div class="dashboard-tabs mb-0">
+        <button class="dashboard-tab active" onclick="filterBookings('all', this)">
+          <i class="bi bi-list-ul"></i> All
+          <span class="badge bg-secondary ms-1" id="countAll">0</span>
+        </button>
+        <button class="dashboard-tab" onclick="filterBookings('Pending', this)">
+          <i class="bi bi-clock"></i> Pending
+          <span class="badge" style="background:#f59e0b;" id="countPending">0</span>
+        </button>
+        <button class="dashboard-tab" onclick="filterBookings('Confirmed', this)">
+          <i class="bi bi-check-circle"></i> Confirmed
+          <span class="badge bg-success" id="countConfirmed">0</span>
+        </button>
+        <button class="dashboard-tab" onclick="filterBookings('Completed', this)">
+          <i class="bi bi-trophy"></i> Completed
+          <span class="badge" style="background:#3b82f6;" id="countCompleted">0</span>
+        </button>
+        <button class="dashboard-tab" onclick="filterBookings('Cancelled', this)">
+          <i class="bi bi-x-circle"></i> Cancelled
+          <span class="badge bg-danger" id="countCancelled">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Booking List -->
+    <div class="col-12" id="bookingListContainer">
+      <div class="text-center py-5">
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Booking Detail Modal -->
+<div class="modal fade" id="bookingDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-calendar-check me-2"></i>Booking Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="bookingDetailBody">
+        <!-- Injected by JS -->
+      </div>
+      <div class="modal-footer" id="bookingDetailFooter">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/script.js"></script>
+<script>
+
+  let allBookings = [];
+  let displayedBookings = [];
+  let currentUser = null;
+  let activeFilter = 'all';
+
+  // ── Initialize page ───────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', async function () {
+    currentUser = getSession();
+    if (!currentUser) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    // Customize page for owner
+    if (currentUser.role === 'EquipmentOwner') {
+      document.getElementById('bookingMainTitle').textContent = 'Booking Requests';
+      document.getElementById('bookingSubtitle').textContent  = 'Manage incoming booking requests for your equipment';
+      document.getElementById('bookingPageTitle').textContent = 'Booking Requests';
+    }
+
+    await loadBookings();
+  });
+
+  async function loadBookings() {
+    showLoader();
+    try {
+      if (currentUser.role === 'EquipmentOwner') {
+        allBookings = await apiGet('/bookings/owner/' + currentUser.id);
+      } else {
+        allBookings = await apiGet('/bookings/farmer/' + currentUser.id);
+      }
+
+      // Sort by newest first
+      allBookings.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+      applyActiveFilter();
+    } catch (err) {
+      document.getElementById('bookingListContainer').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">⚠️</div>
+          <div class="empty-state-title">Failed to load bookings</div>
+          <div class="empty-state-text">${err.message}</div>
+          <button class="btn btn-primary-green mt-3" onclick="loadBookings()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Retry
+          </button>
+        </div>`;
+    }
+  }
+
+  function showLoader() {
+    document.getElementById('bookingListContainer').innerHTML = `
+      <div class="text-center py-5">
+        <div class="loading-spinner"></div>
+        <p style="color:var(--text-muted);margin-top:1rem;">Loading bookings from database...</p>
+      </div>`;
+  }
+
+  function applyActiveFilter() {
+    const activeStatuses = ['Accepted', 'Driver Assigned', 'On The Way', 'Work Started', 'Confirmed'];
+    if (activeFilter === 'all') {
+      displayedBookings = [...allBookings];
+    } else if (activeFilter === 'Confirmed') {
+      displayedBookings = allBookings.filter(b => activeStatuses.includes(b.status));
+    } else {
+      displayedBookings = allBookings.filter(b => b.status === activeFilter);
+    }
+    updateCounts();
+    renderStats();
+    renderBookings(displayedBookings);
+  }
+
+  // ── Update tab badge counts ────────────────────────────────────
+  function updateCounts() {
+    const activeStatuses = ['Accepted', 'Driver Assigned', 'On The Way', 'Work Started', 'Confirmed'];
+    const count = (status) => allBookings.filter(b => b.status === status).length;
+    const countActive = () => allBookings.filter(b => activeStatuses.includes(b.status)).length;
+    document.getElementById('countAll').textContent       = allBookings.length;
+    document.getElementById('countPending').textContent   = count('Pending');
+    document.getElementById('countConfirmed').textContent = countActive();
+    document.getElementById('countCompleted').textContent = count('Completed');
+    document.getElementById('countCancelled').textContent = count('Cancelled');
+  }
+
+  // ── Render stat summary cards ──────────────────────────────────
+  function renderStats() {
+    const total     = allBookings.length;
+    const confirmed = allBookings.filter(b => b.status === 'Confirmed').length;
+    const completed = allBookings.filter(b => b.status === 'Completed').length;
+    const revenue   = allBookings.filter(b => b.status !== 'Cancelled')
+                                 .reduce((s,b) => s + (b.totalAmount || 0), 0);
+
+    const isOwner = currentUser.role === 'EquipmentOwner';
+
+    document.getElementById('bookingStats').innerHTML = `
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-card-icon green"><i class="bi bi-calendar-check"></i></div>
+          <div><div class="stat-card-value">${total}</div>
+               <div class="stat-card-label">Total Bookings</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-card-icon blue"><i class="bi bi-check-circle"></i></div>
+          <div><div class="stat-card-value">${confirmed}</div>
+               <div class="stat-card-label">Confirmed</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-card-icon purple"><i class="bi bi-trophy"></i></div>
+          <div><div class="stat-card-value">${completed}</div>
+               <div class="stat-card-label">Completed</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-card-icon gold"><i class="bi bi-currency-rupee"></i></div>
+          <div><div class="stat-card-value">${formatINR(revenue)}</div>
+               <div class="stat-card-label">${isOwner ? 'Total Earnings' : 'Total Spent'}</div></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── Filter bookings by status ──────────────────────────────────
+  function filterBookings(status, btnEl) {
+    document.querySelectorAll('.dashboard-tab').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    activeFilter = status;
+    applyActiveFilter();
+  }
+
+  // ── Render booking cards ───────────────────────────────────────
+  function renderBookings(bookings) {
+    const container = document.getElementById('bookingListContainer');
+
+    if (bookings.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📋</div>
+          <div class="empty-state-title">No bookings found</div>
+          <div class="empty-state-text">No bookings match this filter.</div>
+          <a href="equipment.html" class="btn btn-primary-green mt-3">Browse Equipment</a>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = bookings.map(b => buildDetailedBookingCard(b)).join('');
+  }
+
+  // ── Build a rich booking card ──────────────────────────────────
+  function buildDetailedBookingCard(b) {
+    const status     = b.status || 'Pending';
+    const payStatus  = b.paymentStatus || 'Pending';
+    const statusClass  = 'status-' + status.toLowerCase().replace(/ /g, '-');
+    const payClass     = 'payment-' + payStatus.toLowerCase();
+    const isOwner      = currentUser && currentUser.role === 'EquipmentOwner';
+
+    let actionsHtml = '';
+    if (isOwner) {
+      if (b.status === 'Pending') {
+        actionsHtml = `
+          <button class="btn btn-sm btn-primary-green" onclick="updateStatus('${b.id}', 'Accepted')">
+            <i class="bi bi-check-circle me-1"></i> Accept Request
+          </button>
+          <button class="btn btn-sm btn-outline-danger" onclick="updateStatus('${b.id}', 'Cancelled')">
+            <i class="bi bi-x-circle me-1"></i> Reject
+          </button>
+        `;
+      } else if (b.status === 'Accepted') {
+        actionsHtml = `
+          <div class="mt-3 p-3" style="background:var(--primary-pale);border-radius:8px;border:1px solid rgba(45,106,79,0.1);">
+            <div style="font-weight:700;font-size:0.85rem;margin-bottom:0.5rem;color:var(--primary);">Assign Operator / Driver Details</div>
+            <div class="row g-2">
+              <div class="col-sm-5">
+                <input type="text" class="form-control form-control-sm" id="drv_name_${b.id}" placeholder="Driver Name" value="${b.driverName || ''}">
+              </div>
+              <div class="col-sm-5">
+                <input type="text" class="form-control form-control-sm" id="drv_phone_${b.id}" placeholder="Driver Phone" value="${b.driverPhone || ''}">
+              </div>
+              <div class="col-sm-2">
+                <button class="btn btn-sm btn-gold w-100" onclick="assignDriver('${b.id}')">Assign</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline-danger mt-2" onclick="updateStatus('${b.id}', 'Cancelled')">
+            <i class="bi bi-x-circle me-1"></i> Cancel Booking
+          </button>
+        `;
+      } else if (b.status === 'Driver Assigned') {
+        actionsHtml = `
+          <button class="btn btn-sm btn-primary-green" onclick="updateStatus('${b.id}', 'On The Way')">
+            <i class="bi bi-truck me-1"></i> Mark On The Way
+          </button>
+          <button class="btn btn-sm btn-outline-danger" onclick="updateStatus('${b.id}', 'Cancelled')">
+            <i class="bi bi-x-circle me-1"></i> Cancel Booking
+          </button>
+        `;
+      } else if (b.status === 'On The Way') {
+        actionsHtml = `
+          <button class="btn btn-sm btn-primary-green" onclick="updateStatus('${b.id}', 'Work Started')">
+            <i class="bi bi-play-fill me-1"></i> Mark Work Started
+          </button>
+        `;
+      } else if (b.status === 'Work Started') {
+        actionsHtml = `
+          <button class="btn btn-sm btn-primary-green" onclick="updateStatus('${b.id}', 'Completed')">
+            <i class="bi bi-check-all me-1"></i> Mark Work Completed
+          </button>
+        `;
+      }
+    } else {
+      // Farmer actions
+      if (b.status === 'Pending' || b.status === 'Accepted' || b.status === 'Driver Assigned') {
+        actionsHtml = `
+          <button class="btn btn-sm btn-outline-danger" onclick="cancelBooking('${b.id}')">
+            <i class="bi bi-x-circle me-1"></i> Cancel Booking
+          </button>
+        `;
+      }
+    }
+
+    return `
+      <div class="booking-card mb-3">
+        <div class="booking-card-header">
+          <div>
+            <div style="font-weight:700;font-size:1.05rem;color:var(--primary);">${b.equipmentName}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">
+              Booking ID: #${b.id.slice(-8).toUpperCase()} ·
+              Created: ${formatDate(b.createdAt)}
+            </div>
+          </div>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <span class="booking-status-badge ${statusClass}">${status}</span>
+            <span class="payment-badge ${payClass}">${payStatus}</span>
+          </div>
+        </div>
+
+        <div class="booking-card-body">
+          <div class="row g-3">
+            <div class="col-sm-3">
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Date & Time</div>
+              <div style="font-weight:700;">${formatDate(b.bookingDate)} at ${b.bookingTime || 'N/A'}</div>
+            </div>
+            <div class="col-sm-2">
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Hours Booked</div>
+              <div style="font-weight:700;">${b.estimatedHours || 0} Hrs</div>
+            </div>
+            <div class="col-sm-3">
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Total Amount</div>
+              <div style="font-weight:800;color:var(--primary);font-size:1.1rem;">${formatINR(b.totalAmount)}</div>
+            </div>
+            <div class="col-sm-4">
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">${isOwner ? 'Farmer Contact' : 'Work Location'}</div>
+              <div style="font-weight:600;font-size:0.9rem;">
+                ${isOwner ? `${b.farmerName} (${b.farmerPhone})` : `${b.village}, ${b.district}`}
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-1">
+            <div class="col-sm-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Full Address</div>
+              <div style="font-size:0.85rem;font-weight:500;">
+                ${b.fullAddress || 'N/A'} ${b.landmark ? `(Landmark: ${b.landmark})` : ''}
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Operator / Driver Details</div>
+              <div style="font-size:0.85rem;font-weight:600;">
+                ${b.driverName ? `👤 ${b.driverName} (${b.driverPhone || 'No phone'})` : '<span class="text-muted italic">Not Assigned</span>'}
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            <button class="btn btn-sm btn-outline-green"
+                    onclick="viewBookingDetail('${b.id}')">
+              <i class="bi bi-eye me-1"></i> View Details
+            </button>
+            ${actionsHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── View booking detail modal ──────────────────────────────────
+  function viewBookingDetail(id) {
+    const b = allBookings.find(b => b.id === id);
+    if (!b) return;
+
+    document.getElementById('bookingDetailBody').innerHTML = `
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Booking ID</div>
+          <div style="font-weight:700;">#${b.id.slice(-8).toUpperCase()}</div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Equipment</div>
+          <div style="font-weight:700;">${b.equipmentName}</div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Booking Date & Time</div>
+          <div style="font-weight:700;">${formatDate(b.bookingDate)} at ${b.bookingTime || 'N/A'}</div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Estimated Duration</div>
+          <div style="font-weight:700;">${b.estimatedHours || 0} Hours</div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Booking Status</div>
+          <span class="booking-status-badge status-${b.status.toLowerCase().replace(/ /g, '-')}">${b.status}</span>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Payment Status & Method</div>
+          <div>
+            <span class="payment-badge payment-${b.paymentStatus.toLowerCase()}">${b.paymentStatus}</span>
+            <span class="ms-2" style="font-weight:600;font-size:0.85rem;">(${b.paymentMethod || 'N/A'})</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Farmer</div>
+          <div style="font-weight:700;">${b.farmerName}</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);">${b.farmerPhone}</div>
+        </div>
+        <div class="col-sm-6">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Total Amount</div>
+          <div style="font-weight:800;color:var(--primary);font-size:1.25rem;">${formatINR(b.totalAmount)}</div>
+        </div>
+        <div class="col-sm-12">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Work Location Address</div>
+          <div style="font-weight:600;font-size:0.9rem;">${b.fullAddress || 'N/A'} ${b.landmark ? `(Landmark: ${b.landmark})` : ''}</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">${b.village || ''}, ${b.district || ''}, ${b.state || ''}</div>
+        </div>
+        <div class="col-sm-12">
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Operator / Driver Details</div>
+          <div style="font-weight:700;font-size:0.95rem;">
+            ${b.driverName ? `👤 ${b.driverName} (${b.driverPhone || 'No phone'})` : '<span class="text-muted italic">Not Assigned</span>'}
+          </div>
+        </div>
+      </div>
+    `;
+
+    new bootstrap.Modal(document.getElementById('bookingDetailModal')).show();
+  }
+
+  // ── Cancel booking (farmer) ──────────────────────────────────────
+  async function cancelBooking(id) {
+    if (!confirm('Are you sure you want to cancel this booking?')) return;
+    try {
+      const result = await apiPut('/bookings/' + id, {
+        status: 'Cancelled',
+        paymentStatus: 'Refunded'
+      });
+      if (result.success) {
+        showToast('Booking cancelled successfully.', 'info');
+        await loadBookings();
+      } else {
+        showToast(result.message || 'Failed to cancel booking.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'An error occurred while cancelling booking.', 'error');
+    }
+  }
+
+  // ── Assign Driver (owner) ────────────────────────────────────────
+  async function assignDriver(id) {
+    const name = document.getElementById('drv_name_' + id)?.value.trim();
+    const phone = document.getElementById('drv_phone_' + id)?.value.trim();
+    if (!name) {
+      showToast('Please enter driver name.', 'warning');
+      return;
+    }
+    try {
+      const result = await apiPut('/bookings/' + id, {
+        status: 'Driver Assigned',
+        driverName: name,
+        driverPhone: phone || ''
+      });
+      if (result.success) {
+        showToast('Driver assigned successfully!', 'success');
+        await loadBookings();
+      } else {
+        showToast(result.message || 'Failed to assign driver.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'An error occurred.', 'error');
+    }
+  }
+
+  // ── Update booking status (owner) ──────────────────────
+  async function updateStatus(id, newStatus) {
+    let paymentStatus = 'Pending';
+    if (newStatus === 'Confirmed' || newStatus === 'Accepted' || newStatus === 'Driver Assigned' || newStatus === 'On The Way' || newStatus === 'Work Started') {
+      paymentStatus = 'Pending';
+    }
+    if (newStatus === 'Completed') {
+      paymentStatus = 'Paid';
+    }
+    if (newStatus === 'Cancelled') {
+      paymentStatus = 'Refunded';
+    }
+
+    try {
+      const result = await apiPut('/bookings/' + id, {
+        status: newStatus,
+        paymentStatus: paymentStatus
+      });
+      if (result.success) {
+        showToast(`Booking request updated to ${newStatus}!`, 'success');
+        await loadBookings();
+      } else {
+        showToast(result.message || 'Failed to update booking status.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'An error occurred while updating status.', 'error');
+    }
+  }
+
+</script>
+</body>
+</html>

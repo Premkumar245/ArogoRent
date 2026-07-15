@@ -1,0 +1,13 @@
+{
+  "name": "agrorent",
+  "version": "1.0.0",
+  "description": "> A Final Year Engineering Project built with Spring Boot 3 + MongoDB + Bootstrap 5 + Vanilla JS",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

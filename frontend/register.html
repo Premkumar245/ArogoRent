@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – AgroRent</title>
+  <meta name="description" content="Create your free AgroRent account. Register as a Farmer to book equipment or as an Equipment Owner to list your machinery." />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     REGISTER PAGE
+══════════════════════════════════════════════════════════ -->
+<div class="auth-page" style="padding-top:100px;padding-bottom:60px;">
+
+  <!-- Background decoration -->
+  <div style="position:absolute;width:400px;height:400px;background:rgba(64,145,108,0.12);
+              border-radius:50%;top:-80px;left:-80px;pointer-events:none;"></div>
+  <div style="position:absolute;width:300px;height:300px;background:rgba(244,162,97,0.1);
+              border-radius:50%;bottom:-60px;right:-60px;pointer-events:none;"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8">
+
+        <!-- Back -->
+        <div class="text-center mb-4">
+          <a href="index.html" style="color:rgba(255,255,255,0.7);font-size:0.9rem;">
+            <i class="bi bi-arrow-left me-1"></i> Back to Home
+          </a>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="auth-card">
+
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <div style="width:64px;height:64px;background:var(--primary-pale);border-radius:var(--radius-xl);
+                        display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;">
+              🌾
+            </div>
+            <h1 class="auth-card-title">Create Account</h1>
+            <p class="auth-card-subtitle">Join 2,000+ farmers on AgroRent – it's free!</p>
+          </div>
+
+          <!-- Alert area -->
+          <div id="registerAlert" style="display:none;"></div>
+
+          <!-- Register Form -->
+          <form id="registerForm" novalidate>
+
+            <!-- Role Selection -->
+            <div class="mb-4">
+              <label class="form-label">I want to join as</label>
+              <div class="role-selector">
+                <label class="role-option selected" id="roleFarmer">
+                  <input type="radio" name="role" value="Farmer" id="roleFarmerInput" checked />
+                  <span class="role-icon">👨‍🌾</span>
+                  <span class="role-label">Farmer</span>
+                  <small style="display:block;color:var(--text-muted);font-size:0.72rem;margin-top:3px;">
+                    Book Equipment
+                  </small>
+                </label>
+                <label class="role-option" id="roleOwner">
+                  <input type="radio" name="role" value="EquipmentOwner" id="roleOwnerInput" />
+                  <span class="role-icon">🚜</span>
+                  <span class="role-label">Equipment Owner</span>
+                  <small style="display:block;color:var(--text-muted);font-size:0.72rem;margin-top:3px;">
+                    List Equipment
+                  </small>
+                </label>
+              </div>
+            </div>
+
+            <!-- Full Name -->
+            <div class="mb-3">
+              <label for="fullName" class="form-label">Full Name <span style="color:red;">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="bi bi-person"></i>
+                <input type="text" class="form-control" id="fullName"
+                       placeholder="Enter your full name" required />
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <!-- Phone -->
+              <div class="col-sm-6">
+                <label for="phone" class="form-label">Phone Number <span style="color:red;">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="bi bi-telephone"></i>
+                  <input type="tel" class="form-control" id="phone"
+                         placeholder="10-digit mobile" maxlength="10" required />
+                </div>
+                <div class="form-text" style="font-size:0.8rem;">Used for login & contact</div>
+              </div>
+
+              <!-- Email -->
+              <div class="col-sm-6">
+                <label for="email" class="form-label">Email Address <span style="color:red;">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="bi bi-envelope"></i>
+                  <input type="email" class="form-control" id="email"
+                         placeholder="you@gmail.com" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3 mt-3">
+              <label for="password" class="form-label">Password <span style="color:red;">*</span></label>
+              <div class="input-icon-wrap position-relative">
+                <i class="bi bi-lock"></i>
+                <input type="password" class="form-control" id="password"
+                       placeholder="Minimum 6 characters" required minlength="6" />
+                <button type="button" class="btn btn-sm position-absolute"
+                        style="right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);"
+                        onclick="togglePassword('password', this)">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <!-- Password strength bar -->
+              <div class="mt-2">
+                <div style="height:4px;background:var(--border);border-radius:4px;">
+                  <div id="strengthBar" style="height:100%;width:0%;border-radius:4px;transition:all 0.3s;"></div>
+                </div>
+                <div id="strengthText" style="font-size:0.75rem;margin-top:4px;color:var(--text-muted);"></div>
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">Confirm Password <span style="color:red;">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="bi bi-lock-fill"></i>
+                <input type="password" class="form-control" id="confirmPassword"
+                       placeholder="Re-enter your password" required />
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <!-- District -->
+              <div class="col-sm-6">
+                <label for="district" class="form-label">District <span style="color:red;">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="bi bi-geo-alt"></i>
+                  <select class="form-select" id="district" required style="padding-left:2.75rem;">
+                    <option value="">Select District</option>
+                    <!-- Populated by JS -->
+                  </select>
+                </div>
+              </div>
+
+              <!-- Village -->
+              <div class="col-sm-6">
+                <label for="village" class="form-label">Village / Town</label>
+                <div class="input-icon-wrap">
+                  <i class="bi bi-house"></i>
+                  <input type="text" class="form-control" id="village"
+                         placeholder="Your village or town" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Terms -->
+            <div class="form-check mt-3 mb-4">
+              <input class="form-check-input" type="checkbox" id="agreeTerms" required
+                     style="accent-color:var(--primary);" />
+              <label class="form-check-label" for="agreeTerms" style="font-size:0.9rem;">
+                I agree to the <a href="#" style="color:var(--primary);">Terms of Service</a>
+                and <a href="#" style="color:var(--primary);">Privacy Policy</a>
+              </label>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary-green w-100" id="registerBtn"
+                    style="border-radius:var(--radius-md);padding:0.85rem;">
+              <span id="registerBtnText"><i class="bi bi-person-check me-2"></i>Create Free Account</span>
+              <span id="registerBtnLoader" style="display:none;">
+                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                Creating account...
+              </span>
+            </button>
+
+          </form>
+
+          <!-- Login Link -->
+          <p class="text-center mt-4 mb-0" style="font-size:0.95rem;">
+            Already have an account?
+            <a href="login.html" style="color:var(--primary);font-weight:700;">Login Here</a>
+          </p>
+
+        </div>
+        <!-- /auth-card -->
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/script.js"></script>
+<script>
+
+  // ── Populate district dropdown ──────────────────────────────
+  document.getElementById('district').innerHTML =
+    '<option value="">Select District</option>' + buildDistrictOptions();
+
+  // ── Toggle password visibility ──────────────────────────────
+  function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon  = btn.querySelector('i');
+    input.type = input.type === 'password' ? 'text' : 'password';
+    icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+  }
+
+  // ── Password Strength Meter ─────────────────────────────────
+  document.getElementById('password').addEventListener('input', function () {
+    const val = this.value;
+    const bar  = document.getElementById('strengthBar');
+    const text = document.getElementById('strengthText');
+
+    let strength = 0;
+    if (val.length >= 6)  strength++;
+    if (val.length >= 10) strength++;
+    if (/[A-Z]/.test(val))  strength++;
+    if (/[0-9]/.test(val))  strength++;
+    if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+    const levels = [
+      { width: '0%',   color: '',         label: '' },
+      { width: '25%',  color: '#ef4444',  label: 'Weak' },
+      { width: '50%',  color: '#f97316',  label: 'Fair' },
+      { width: '75%',  color: '#eab308',  label: 'Good' },
+      { width: '100%', color: '#22c55e',  label: 'Strong' }
+    ];
+
+    const level = levels[Math.min(strength, 4)];
+    bar.style.width           = level.width;
+    bar.style.background      = level.color;
+    text.textContent          = level.label ? `Password Strength: ${level.label}` : '';
+    text.style.color          = level.color;
+  });
+
+  // ── Register Form Submit ────────────────────────────────────
+  document.getElementById('registerForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const fullName    = document.getElementById('fullName').value.trim();
+    const phone       = document.getElementById('phone').value.trim();
+    const email       = document.getElementById('email').value.trim();
+    const password    = document.getElementById('password').value;
+    const confirmPwd  = document.getElementById('confirmPassword').value;
+    const district    = document.getElementById('district').value;
+    const village     = document.getElementById('village').value.trim();
+    const role        = document.querySelector('input[name="role"]:checked').value;
+    const agreeTerms  = document.getElementById('agreeTerms').checked;
+
+    // ── Validations ─────────────────────────────────────────
+    if (!fullName) { showToast('Full name is required.', 'warning'); return; }
+    if (!isValidPhone(phone)) { showToast('Enter a valid 10-digit Indian phone number.', 'warning'); return; }
+    if (!isValidEmail(email)) { showToast('Enter a valid email address.', 'warning'); return; }
+    if (password.length < 6)  { showToast('Password must be at least 6 characters.', 'warning'); return; }
+    if (password !== confirmPwd) { showToast('Passwords do not match!', 'error'); return; }
+    if (!district) { showToast('Please select your district.', 'warning'); return; }
+    if (!agreeTerms) { showToast('Please accept the Terms of Service to continue.', 'warning'); return; }
+
+    // Show loading
+    setButtonLoading('registerBtn', 'registerBtnText', 'registerBtnLoader', true);
+
+    try {
+      // ── POST /api/auth/register ───────────────────────────────
+      // Send all registration fields as a User object.
+      const result = await apiPost('/auth/register', {
+        fullName: fullName,
+        phone:    phone,
+        email:    email.toLowerCase(),
+        password: password,
+        role:     role,
+        district: district,
+        village:  village
+      });
+
+      if (result.success) {
+        // Save the newly created user into session
+        saveSession(result.user);
+        showToast(result.message || 'Account created! Welcome to AgroRent! 🎉', 'success');
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+      } else {
+        showToast(result.message || 'Registration failed. Please try again.', 'error');
+      }
+
+    } catch (err) {
+      showToast(err.message || 'Registration failed. Please try again.', 'error');
+    } finally {
+      setButtonLoading('registerBtn', 'registerBtnText', 'registerBtnLoader', false);
+    }
+  });
+
+</script>
+</body>
+</html>

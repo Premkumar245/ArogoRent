@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel – AgroRent</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+<body class="admin-page">
+
+<div id="navbar-placeholder"></div>
+
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- ══ SIDEBAR ══════════════════════════════════════════ -->
+    <div class="col-lg-3 col-md-4">
+      <div class="admin-sidebar position-relative">
+        <div class="admin-sidebar-content">
+
+          <!-- Logo -->
+          <div class="admin-sidebar-logo">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🌾</div>
+            <h5>AgroRent</h5>
+            <span class="admin-badge">Admin Panel</span>
+          </div>
+
+          <!-- Admin user info -->
+          <div style="background:rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:1rem;margin-bottom:1.5rem;text-align:center;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">👤</div>
+            <div style="color:#fff;font-weight:700;font-size:0.95rem;" id="adminName">Admin</div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.8rem;" id="adminEmail">–</div>
+          </div>
+
+          <!-- Navigation -->
+          <nav>
+            <button class="admin-nav-link active" onclick="switchPanel('dashboardPanel', this)" id="navDashboard">
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </button>
+            <button class="admin-nav-link" onclick="switchPanel('usersPanel', this)" id="navUsers">
+              <i class="bi bi-people"></i> Manage Users
+            </button>
+            <button class="admin-nav-link" onclick="switchPanel('equipmentPanel', this)" id="navEquipment">
+              <i class="bi bi-tools"></i> Equipment
+            </button>
+            <button class="admin-nav-link" onclick="switchPanel('bookingsPanel', this)" id="navBookings">
+              <i class="bi bi-calendar-check"></i> Bookings
+            </button>
+            <hr style="border-color:rgba(255,255,255,0.15);margin:0.75rem 0;" />
+            <button class="admin-nav-link" style="color:rgba(255,200,200,0.8);" onclick="logout()">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MAIN CONTENT ══════════════════════════════════════ -->
+    <div class="col-lg-9 col-md-8">
+
+      <!-- ── DASHBOARD PANEL ────────────────────────────── -->
+      <div id="dashboardPanel" class="admin-panel">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h2 style="font-weight:800;margin:0;">Admin Dashboard</h2>
+            <p style="color:var(--text-muted);margin:0;font-size:0.9rem;">Overview of AgroRent platform</p>
+          </div>
+          <button class="btn btn-primary-green btn-sm" onclick="seedData()">
+            <i class="bi bi-database-add me-1"></i> Seed Dummy Data
+          </button>
+        </div>
+
+        <!-- Stats Row 1: Users & Equipment -->
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-lg-3">
+            <div class="admin-stats-card green">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <div class="admin-stats-number" id="statTotalUsers">0</div>
+                  <div class="admin-stats-label">Total Users</div>
+                </div>
+                <i class="bi bi-people-fill text-green" style="font-size:1.8rem;opacity:0.3;"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stats-card gold">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <div class="admin-stats-number" id="statFarmers">0</div>
+                  <div class="admin-stats-label">Farmers</div>
+                </div>
+                <i class="bi bi-person-fill" style="font-size:1.8rem;opacity:0.3;color:var(--gold);"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stats-card blue">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <div class="admin-stats-number" id="statOwners">0</div>
+                  <div class="admin-stats-label">Equipment Owners</div>
+                </div>
+                <i class="bi bi-person-badge-fill" style="font-size:1.8rem;opacity:0.3;color:#3b82f6;"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stats-card purple">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <div class="admin-stats-number" id="statEquipment">0</div>
+                  <div class="admin-stats-label">Total Equipment</div>
+                </div>
+                <i class="bi bi-tools" style="font-size:1.8rem;opacity:0.3;color:#8b5cf6;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Row 2: Bookings -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="admin-stats-card gold">
+              <div class="admin-stats-number" id="statTotalBookings">0</div>
+              <div class="admin-stats-label">Total Bookings</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stats-card blue">
+              <div class="admin-stats-number" id="statPendingBookings">0</div>
+              <div class="admin-stats-label">Pending</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stats-card green">
+              <div class="admin-stats-number" id="statAvailEquipment">0</div>
+              <div class="admin-stats-label">Available Equipment</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stats-card red">
+              <div class="admin-stats-number" id="statRevenue">₹0</div>
+              <div class="admin-stats-label">Total Revenue</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div style="background:#fff;border-radius:var(--radius-xl);padding:1.5rem;box-shadow:var(--shadow-sm);min-height:300px;">
+              <h6 style="font-weight:700;margin-bottom:1rem;">Recent Bookings</h6>
+              <div id="recentBookings">
+                <div class="text-center py-5 text-muted">Loading recent bookings...</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div style="background:#fff;border-radius:var(--radius-xl);padding:1.5rem;box-shadow:var(--shadow-sm);min-height:300px;">
+              <h6 style="font-weight:700;margin-bottom:1rem;">Equipment by Category</h6>
+              <div id="categoryStats">
+                <div class="text-center py-5 text-muted">Loading categories...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── USERS PANEL ────────────────────────────────── -->
+      <div id="usersPanel" class="admin-panel" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h2 style="font-weight:800;margin:0;">Manage Users</h2>
+            <p style="color:var(--text-muted);margin:0;font-size:0.9rem;">All registered users on AgroRent</p>
+          </div>
+          <div class="d-flex gap-2">
+            <input type="text" id="userSearchInput" class="form-control form-control-sm"
+                   placeholder="Search users..." style="width:200px;" oninput="searchUsers(this.value)" />
+            <select id="userRoleFilter" class="form-select form-select-sm" style="width:150px;"
+                    onchange="filterUsers(this.value)">
+              <option value="">All Roles</option>
+              <option value="Farmer">Farmer</option>
+              <option value="EquipmentOwner">EquipmentOwner</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-table">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>District</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr>
+                <td colspan="8" class="text-center py-4 text-muted">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── EQUIPMENT PANEL ────────────────────────────── -->
+      <div id="equipmentPanel" class="admin-panel" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h2 style="font-weight:800;margin:0;">All Equipment</h2>
+            <p style="color:var(--text-muted);margin:0;font-size:0.9rem;">Manage all equipment listings</p>
+          </div>
+          <input type="text" class="form-control form-control-sm" placeholder="Search equipment..."
+                 style="width:220px;" oninput="searchEquipment(this.value)" id="equipmentSearchInput" />
+        </div>
+        <div class="admin-table">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Equipment</th>
+                <th>Category</th>
+                <th>District</th>
+                <th>Price/Hour</th>
+                <th>Status</th>
+                <th>Rating</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="equipmentTableBody">
+              <tr>
+                <td colspan="8" class="text-center py-4 text-muted">Loading equipment...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── BOOKINGS PANEL ─────────────────────────────── -->
+      <div id="bookingsPanel" class="admin-panel" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h2 style="font-weight:800;margin:0;">All Bookings</h2>
+            <p style="color:var(--text-muted);margin:0;font-size:0.9rem;">Monitor all platform bookings</p>
+          </div>
+          <select class="form-select form-select-sm" style="width:180px;" onchange="filterAdminBookings(this.value)">
+            <option value="">All Statuses</option>
+            <option>Pending</option>
+            <option>Accepted</option>
+            <option>Driver Assigned</option>
+            <option>On The Way</option>
+            <option>Work Started</option>
+            <option>Completed</option>
+            <option>Cancelled</option>
+          </select>
+        </div>
+        <div class="admin-table">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Equipment</th>
+                <th>Farmer</th>
+                <th>Date & Time</th>
+                <th>Duration</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody">
+              <tr>
+                <td colspan="9" class="text-center py-4 text-muted">Loading bookings...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+    <!-- /col main content -->
+
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/script.js"></script>
+<script>
+
+  let allUsers = [];
+  let allEquipment = [];
+  let allBookings = [];
+
+  let filteredUsers = [];
+  let filteredEquipment = [];
+  let filteredBookings = [];
+
+  // ── Initialize ─────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', async function () {
+    if (!requireLogin() || !requireRole('Admin')) return;
+
+    const user = getSession();
+    document.getElementById('adminName').textContent  = user.fullName || 'Admin';
+    document.getElementById('adminEmail').textContent = user.email || '';
+
+    await loadAllData();
+  });
+
+  // ── Load All Data ──────────────────────────────────────────────
+  async function loadAllData() {
+    try {
+      await loadStats();
+
+      // Fetch Users
+      allUsers = await apiGet('/users');
+      filteredUsers = [...allUsers];
+      renderUsersTable(filteredUsers);
+
+      // Fetch Equipment
+      allEquipment = await apiGet('/equipment');
+      filteredEquipment = [...allEquipment];
+      renderEquipmentTable(filteredEquipment);
+      renderCategoryStats();
+
+      // Fetch Bookings
+      allBookings = await apiGet('/bookings');
+      // Sort by newest first
+      allBookings.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      filteredBookings = [...allBookings];
+      renderBookingsTable(filteredBookings);
+      renderRecentBookings();
+
+    } catch (err) {
+      showToast('Error loading admin data: ' + err.message, 'error');
+    }
+  }
+
+  // ── Load Statistics ────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const stats = await apiGet('/admin/stats');
+      
+      document.getElementById('statTotalUsers').textContent = stats.totalUsers || 0;
+      document.getElementById('statFarmers').textContent    = stats.totalFarmers || 0;
+      document.getElementById('statOwners').textContent     = stats.totalOwners || 0;
+      document.getElementById('statEquipment').textContent  = stats.totalEquipment || 0;
+      document.getElementById('statTotalBookings').textContent = stats.totalBookings || 0;
+      document.getElementById('statPendingBookings').textContent = stats.pendingBookings || 0;
+      document.getElementById('statAvailEquipment').textContent = stats.availableEquipment || 0;
+      document.getElementById('statRevenue').textContent    = formatINR(stats.totalRevenue || 0);
+    } catch (err) {
+      console.error("Failed to load statistics:", err);
+    }
+  }
+
+  // ── Switch admin panels ────────────────────────────────────────
+  function switchPanel(panelId, btnEl) {
+    document.querySelectorAll('.admin-panel').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.admin-nav-link').forEach(b => b.classList.remove('active'));
+    document.getElementById(panelId).style.display = 'block';
+    btnEl.classList.add('active');
+  }
+
+  // ── Render recent bookings summary ────────────────────────────
+  function renderRecentBookings() {
+    if (allBookings.length === 0) {
+      document.getElementById('recentBookings').innerHTML = `
+        <div class="text-center py-5 text-muted" style="font-size:0.85rem;">No recent bookings</div>
+      `;
+      return;
+    }
+    document.getElementById('recentBookings').innerHTML = allBookings.slice(0, 4).map(b => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid rgba(45,106,79,0.08);">
+        <div>
+          <div style="font-weight:600;font-size:0.85rem;">${(b.equipmentName || '').substring(0,25)}...</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">${b.farmerName || 'Unknown'}</div>
+        </div>
+        <span class="booking-status-badge status-${(b.status || 'Pending').toLowerCase().replace(/ /g, '-')}">${b.status || 'Pending'}</span>
+      </div>
+    `).join('');
+  }
+
+  // ── Render category distribution ──────────────────────────────
+  function renderCategoryStats() {
+    const cats = {};
+    allEquipment.forEach(e => {
+      if (e.category) {
+        cats[e.category] = (cats[e.category] || 0) + 1;
+      }
+    });
+    const total = allEquipment.length;
+    if (total === 0) {
+      document.getElementById('categoryStats').innerHTML = `
+        <div class="text-center py-5 text-muted" style="font-size:0.85rem;">No categories listed</div>
+      `;
+      return;
+    }
+    document.getElementById('categoryStats').innerHTML = Object.entries(cats).map(([cat, count]) => `
+      <div style="margin-bottom:0.75rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:0.85rem;font-weight:600;">${cat}</span>
+          <span style="font-size:0.85rem;color:var(--text-muted);">${count}</span>
+        </div>
+        <div style="height:6px;background:var(--primary-pale);border-radius:4px;">
+          <div style="height:100%;width:${(count/total*100).toFixed(0)}%;background:var(--primary);border-radius:4px;transition:all 0.8s ease;"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Render users table ─────────────────────────────────────────
+  function renderUsersTable(users) {
+    if (users.length === 0) {
+      document.getElementById('usersTableBody').innerHTML = `
+        <tr><td colspan="8" class="text-center py-4 text-muted">No users found</td></tr>
+      `;
+      return;
+    }
+    document.getElementById('usersTableBody').innerHTML = users.map((u, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${u.fullName || ''}</strong></td>
+        <td>${u.phone || ''}</td>
+        <td style="font-size:0.85rem;">${u.email || ''}</td>
+        <td>
+          <span style="padding:0.25rem 0.65rem;border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;
+                       background:${u.role==='Admin'?'#ede9fe':u.role==='EquipmentOwner'?'#dbeafe':'#d1fae5'};
+                       color:${u.role==='Admin'?'#6d28d9':u.role==='EquipmentOwner'?'#1e40af':'#065f46'};">
+            ${u.role || ''}
+          </span>
+        </td>
+        <td>${u.district || ''}</td>
+        <td style="font-size:0.85rem;">${formatDate(u.createdAt)}</td>
+        <td>
+          <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;font-size:0.75rem;"
+                  onclick="deleteUser('${u.id}', '${u.fullName || ''}')">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ── Render equipment table ─────────────────────────────────────
+  function renderEquipmentTable(equipment) {
+    if (equipment.length === 0) {
+      document.getElementById('equipmentTableBody').innerHTML = `
+        <tr><td colspan="8" class="text-center py-4 text-muted">No equipment found</td></tr>
+      `;
+      return;
+    }
+    document.getElementById('equipmentTableBody').innerHTML = equipment.map((e, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong style="font-size:0.9rem;">${e.equipmentName || ''}</strong></td>
+        <td>${e.category || ''}</td>
+        <td>${e.district || ''}</td>
+        <td style="font-weight:700;color:var(--primary);">₹${(e.pricePerHour || Math.round((e.pricePerDay || 0) / 8) || 200).toLocaleString('en-IN')}/hr</td>
+        <td>
+          <span style="padding:0.25rem 0.6rem;border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;
+                       background:${e.availability !== false?'#d1fae5':'#fee2e2'};color:${e.availability !== false?'#065f46':'#991b1b'};">
+            ${e.availability !== false ? 'Available' : 'Booked'}
+          </span>
+        </td>
+        <td style="color:#f59e0b;font-weight:700;">${(e.rating || 0).toFixed(1)} ★</td>
+        <td>
+          <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;font-size:0.75rem;"
+                  onclick="deleteEquipment('${e.id}', '${e.equipmentName || ''}')">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ── Render bookings table ──────────────────────────────────────
+  function renderBookingsTable(bookings) {
+    if (bookings.length === 0) {
+      document.getElementById('bookingsTableBody').innerHTML = `
+        <tr><td colspan="9" class="text-center py-4 text-muted">No bookings found</td></tr>
+      `;
+      return;
+    }
+    document.getElementById('bookingsTableBody').innerHTML = bookings.map(b => `
+      <tr>
+        <td style="font-size:0.8rem;font-weight:600;">#${(b.id || '').slice(-6).toUpperCase()}</td>
+        <td style="font-size:0.85rem;">${(b.equipmentName || '').substring(0,20)}...</td>
+        <td style="font-size:0.85rem;">${b.farmerName || 'Unknown'}</td>
+        <td style="font-size:0.85rem;">${formatDate(b.bookingDate)} at ${b.bookingTime || 'N/A'}</td>
+        <td style="font-size:0.85rem;">${b.estimatedHours || 0} Hrs</td>
+        <td style="font-weight:700;color:var(--primary);">${formatINR(b.totalAmount)}</td>
+        <td><span class="booking-status-badge status-${(b.status || 'Pending').toLowerCase().replace(/ /g, '-')}">${b.status || 'Pending'}</span></td>
+        <td><span class="payment-badge payment-${(b.paymentStatus || 'Pending').toLowerCase()}">${b.paymentStatus || 'Pending'}</span></td>
+        <td>
+          <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;font-size:0.75rem;"
+                  onclick="deleteBooking('${b.id}')">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ── Search / filter functions ──────────────────────────────────
+  function searchUsers(q) {
+    const role = document.getElementById('userRoleFilter').value;
+    filteredUsers = allUsers.filter(u =>
+      ((u.fullName || '').toLowerCase().includes(q.toLowerCase()) ||
+       (u.email || '').toLowerCase().includes(q.toLowerCase()) ||
+       (u.phone || '').includes(q)) &&
+      (role === '' || u.role === role)
+    );
+    renderUsersTable(filteredUsers);
+  }
+
+  function filterUsers(role) {
+    const q = document.getElementById('userSearchInput').value;
+    searchUsers(q);
+  }
+
+  function searchEquipment(q) {
+    filteredEquipment = allEquipment.filter(e =>
+      (e.equipmentName || '').toLowerCase().includes(q.toLowerCase()) ||
+      (e.district || '').toLowerCase().includes(q.toLowerCase())
+    );
+    renderEquipmentTable(filteredEquipment);
+  }
+
+  function filterAdminBookings(status) {
+    filteredBookings = status ? allBookings.filter(b => b.status === status) : [...allBookings];
+    renderBookingsTable(filteredBookings);
+  }
+
+  // ── Delete actions ──────────────────────────────────────────────
+  async function deleteUser(id, name) {
+    if (!confirm(`Delete user "${name}"? This will also delete their equipment and bookings.`)) return;
+    try {
+      const result = await apiDelete('/users/' + id);
+      if (result.success) {
+        showToast(result.message || `User "${name}" deleted successfully.`, 'success');
+        await loadAllData();
+      } else {
+        showToast(result.message || 'Failed to delete user.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'An error occurred while deleting user.', 'error');
+    }
+  }
+
+  async function deleteEquipment(id, name) {
+    if (!confirm(`Delete equipment "${name}"?`)) return;
+    try {
+      const result = await apiDelete('/equipment/' + id);
+      if (result.success) {
+        showToast(result.message || `Equipment "${name}" deleted successfully.`, 'success');
+        await loadAllData();
+      } else {
+        showToast(result.message || 'Failed to delete equipment.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'An error occurred while deleting equipment.', 'error');
+    }
+  }
+
+  async function deleteBooking(id) {
+    if (!confirm('Delete this booking record?')) return;
+    try {
+      const result = await apiDelete('/bookings/' + id);
+      if (result.success) {
+        showToast(result.message || 'Booking deleted successfully.', 'success');
+        await loadAllData();
+      } else {
+        showToast(result.message || 'Failed to delete booking.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'An error occurred while deleting booking.', 'error');
+    }
+  }
+
+  // ── Seed data ──────────────────────────────────────────────────
+  async function seedData() {
+    showToast('Seeding database, please wait...', 'info');
+    try {
+      const result = await apiPost('/admin/seed', {});
+      if (result.success) {
+        showToast(result.message || 'Database seeded successfully!', 'success');
+        await loadAllData();
+      } else {
+        showToast(result.message || 'Failed to seed database.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'An error occurred while seeding database.', 'error');
+    }
+  }
+
+</script>
+</body>
+</html>
